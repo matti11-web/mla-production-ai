@@ -1,107 +1,67 @@
-# An AI Assistant With Its Limits in Code, Not in the Prompt
+# Cato: The AI assistant I built around my working day
 
-> **In business terms**
->
-> - **Problem:** People in a few group chats ask questions while I am busy. An assistant that answers on its own saves time. An assistant that answers on its own can also quote a price, leak a password or speak for me.
-> - **What changed:** A WhatsApp assistant, Cato, that replies by itself only in allowlisted chats. Every limit that matters is a check in code. The prompt describes the limits too, but nothing depends on the model obeying it.
-> - **Result:** The model can only propose a reply. Code decides if the reply goes out, in what form, from which number, and with what content removed. A failed check never means silence: the person hears that Cato cannot help, and I get a note.
+*Case 15 · Updated 7 December 2026*
 
-Cato is my AI assistant. Since mid-October it answers in five group chats without asking me first, from a family chat to small dev chats. This case is about the part that makes that acceptable. It is not about the answers. It is about what the code refuses to let through.
+A colleague wanted to mark a sales opportunity as a duplicate. My assistant asked the team to vote on it.
 
-**Status:** First build 15 October 2026, in dry-run. Live the same evening. Fix sessions added 25 October 2026. Code measured on 28 October 2026, as it is on disk, including edits not yet committed. The main script is 1,119 lines. The test file has 91 tests.
+It took Cato **5 minutes and 14 seconds** to turn the message into a mockup and a poll. I cancelled the poll.
 
----
+The team already had a way to record why an opportunity was closed. One answer was missing. I wanted Cato to recognise that gap and investigate it.
 
-## Why the prompt is not the safety layer
+## One assistant, different jobs
 
-A prompt is a request. The model follows it most of the time. "Most of the time" is fine for tone. It is not fine for "never quote a price" in a chat where a customer could read along.
+I’m a commercial director. In the morning I want to know what needs a decision. During the day a colleague might need an answer about an app. Later I want to know if the change we discussed actually reached the people who asked for it.
 
-So I split the work. The model does one thing: it reads the message and returns a label, a draft reply and a one-line reason. Everything after that is ordinary code. The code does not ask the model if the reply is safe. It checks the reply itself.
+I built Cato around those moments. WhatsApp is where much of the conversation happens. The work also runs through my calendar, inboxes, project documents, code and release checks.
 
-## Two switches before anything is sent
+| Where I use Cato | What I built it to do |
+|---|---|
+| Morning brief | Bring today’s calendar, incoming mail and work waiting for a decision into a short briefing. Link back to the underlying work. |
+| Voice and dashboard | Check progress, see which work sessions are waiting and pick up a question away from my desk. |
+| AI development groups | In selected groups, follow the discussion and answer automatically without waiting for a mention. Look up project material, investigate code questions and stay quiet when there is nothing useful to add. |
+| App feedback | Take a message or screenshot, investigate a problem, or show a proposed change and ask the group to vote. Keep follow-up messages with the original request. |
+| Software changes | For eligible reports, prepare a fix in an isolated copy of the project, run checks and open a pull request. A separate process decides which changes qualify for automatic merging. |
+| After release | Check deployment results and bring a French and Dutch summary of released changes back to the app feedback group. |
 
-Dry-run is the default. A reply only goes out when two independent switches are both on.
+These are capabilities I built. They have different permissions and schedules. Automatic WhatsApp replies and release announcements are paused as of 7 December 2026.
 
-- The config file of the assistant must say it is live.
-- My own global rules file must contain a line that names the script as a standing exception to my approval rule.
+## What happened on 26 November 2026
 
-If either one is missing, every reply goes to an audit log and nowhere else. A command-line flag forces dry-run whatever the config says. Replaying old messages for a test is always dry-run.
+Two reports came into the app feedback group that day. One concerned the default language for a new contact. The other was the missing duplicate option.
 
-The second switch is deliberate. The rule that allows Cato to reply without my approval lives in the same file as the rule that forbids it everywhere else. If I delete the exception from my rules, the code stops sending. The policy and the behaviour cannot drift apart.
+| Report | Time to mockup and poll |
+|---|---:|
+| Default language | 6 min 48 sec |
+| Duplicate option | 5 min 14 sec |
 
-The fix sessions further down have a third switch of the same kind. They need their own line in that rules file as well.
+I withdrew both polls and sent the reports through as corrections. An automated check failed on the first fix. The second job never started. I took over and got both changes merged that afternoon.
 
-## Who it listens to
+That afternoon the group got pictures of both changes. The release note followed that evening in French and Dutch. There was another mistake in the handoff. We had told the group they would get to confirm the result before it went live. When I took over, that step got missed.
 
-Cato only reads chats on an allowlist in its config. In most of them it answers only when a message names it, or replies to Cato within a set number of hours after its last post. Two chats are marked "always on": every message reaches the model, and the model may also choose to ignore it.
+I changed the instructions Cato uses to separate a gap in an existing function from a request for something new. I still need to see that work on a fresh report from start to finish. And a confirmation promised to a colleague needs to survive a change of hands.
 
-Before the model sees anything, a family filter runs. It drops messages from family members, except in the one chat where I allowed them on purpose. Cato also skips its own messages and any text that carries its signature. That last check exists because of a real incident on the first day, described below.
+## What happens in the development groups
 
-Two more limits run in code. A chat gets at most six replies per hour. A pause file, or a fixed stop command from my own number, stops all replies at once.
+In a development group, someone can ask how a feature works without addressing Cato by name. Cato can consult the documents and code I’ve made available to that group. A deeper investigation runs separately, so I can pick up the findings on my phone and continue the work.
 
-## The hard stops
+The app feedback group has a different job. A colleague can send a screenshot and describe what went wrong. If the team needs to choose between options, a preview and a vote make sense. If an existing feature is incomplete, I want Cato to investigate the gap first. That was the distinction it missed in November.
 
-After the model returns a draft, three pattern checks run on both the incoming message and the draft.
+## What Cato can decide
 
-- **Banned topics:** a currency sign, an amount with a currency, or words for price, discount, invoice, payment, password or bank account number. Dutch, French and English. "Grand Prix" is excluded, because a racing chat says it often.
-- **Private topics:** credentials, secrets, finances, bank details and similar words.
-- **Secret-like strings:** text that looks like a key or a token.
+A question about how an app works can get an automatic answer in an approved group. A proposed change can get a preview. Permission to investigate a problem does not automatically give permission to ship a fix.
 
-Any hit turns the reply into a handover. The model's own text is thrown away. The person gets a fixed sentence: Cato cannot do this here, and Matthias has it. I get a note with the reason. An unknown label or an empty reply also becomes a handover.
+Code checks the chat and sender before a fix can start. The responder also checks for sensitive information before sending a reply. I can pause outgoing replies without changing the model’s instructions.
 
-The patterns are crude on purpose. They block some harmless messages. A question about a login screen in a dev chat can trip the password check. I accept that. A false stop costs me one reply by hand. A missed stop could cost much more.
+Sender identity matters too. On day one, a message signed “Cato” went out from my own WhatsApp number. Today the responder uses Cato’s own connection, and it recognises its own messages even in groups where replies have no signature.
 
-The greeting and the signature are added by code, not written by the model. So every reply says it comes from an AI assistant, in the same words, in the language of the chat.
+The responder passed 491 unit tests on 6 December using simulated conversations. The two November reports tell me something the tests cannot. I can measure how quickly a colleague got a preview. I cannot yet claim that Cato took either issue all the way to release on its own.
 
-## It can read, it cannot act
+## What I would measure next
 
-Cato has no tool to send mail, change a calendar or edit a file. The decision call has no tools at all. It only gets a small knowledge pack per chat and the last messages of that chat.
+- How often did Cato choose the right next step on the first try?
+- How often did I have to step in, and where?
+- Did the person who reported the issue confirm that the fix worked?
 
-Some chats allow a deeper look at code or documents. That runs as a separate read-only session. It can only read, search and list files, and only inside the folders that chat lists. Secret files, key files and environment files are denied by name. I tested that a read outside the listed folders is refused.
+## Related cases
 
-Replies go out through a local bridge for Cato's own phone number. My own number is not a route the script knows.
-
-## The day-one incident
-
-On the first day, before the responder was live, a reply signed as Cato went out from my own account, not from Cato's number. That broke my own rule. Nothing harmful was said. But it showed that a signature in the text proves nothing about the sender.
-
-Two changes came from it. The responder sends only through Cato's own bridge. And Cato ignores any message that carries a Cato signature, so it cannot end up answering a copy of itself.
-
-## Bug reports that become pull requests, not deploys
-
-In the dev chats that allow it, a bug report from an allowed sender can start a fix session. This is the only place where the assistant changes code. The limits are again in code.
-
-- The session works in a fresh git worktree, outside my workspace.
-- The editing model can run the checks, but cannot commit, push, deploy or call GitHub. Those commands are denied.
-- After it finishes, the script checks the result itself: no forbidden paths, a maximum diff size, and the type check, lint and test suite run again.
-- Only then does the script commit, push a branch and open a pull request. It never merges and never deploys.
-- One fix runs per repository at a time. If a chat lists several repositories and the report does not point clearly at one, no fix starts. The code does not guess.
-
-A person still reviews and merges every change.
-
-## What it must say
-
-The prompt asks Cato to say plainly when it cannot do something. The code backs that up. A handover always produces a reply that says what Cato cannot do and that I have it. There is one exception. If nobody addressed Cato by name, a "cannot" in a busy group is noise, so the code stays silent there and only writes the log.
-
-## What generalises
-
-- **Let the model propose, let code decide.** The model returns a label and a draft. Sending, framing and blocking are plain code.
-- **Tie the switch to the policy.** The code reads the same rules file where the exception is written down. Delete the rule and the behaviour stops.
-- **Check the input as well as the output.** If a question is about money, the answer is a handover, even when the draft looks clean.
-- **Prefer crude stops with a fallback.** A regex that blocks too much is acceptable when every block still tells the person what happened.
-- **Give the assistant its own identity.** Its own number and a fixed signature added by code. A signature written by a model proves nothing.
-- **Make code changes end at a pull request.** The machine can prepare a fix. A person merges it.
-
----
-
-## What's NOT in this case study
-
-- Chat names, group names, members, phone numbers and family details
-- Message volume, reply counts or accuracy figures. I have not verified them.
-- The exact patterns, prompts, config and code
-- Model names, keys, paths and the bridge setup
-- The content of any message or reply
-
----
-
-**Built:** 15 October 2026 (responder) and 25 October 2026 (fix sessions). **Code measured:** 28 October 2026. **Volume and accuracy:** not measured yet. **Last updated:** 28 October 2026.
+[Release decisions](02-autonomous-multi-pr-pipelines.md) and [how I check whether people use what I ship](14-shipped-is-not-used.md).

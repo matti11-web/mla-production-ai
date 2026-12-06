@@ -139,13 +139,13 @@ The loop uses a squash merge, never admin rights, and at most three merges per r
 
 After a merge, a second loop watches the deploy that the repository starts by itself. If that deploy fails, the guard writes the stop file and opens a draft revert pull request. Every loop then stops until I remove the file. The loop never deploys by hand and never runs a migration.
 
-**What it did so far.** From 21 to 26 November 2026 the loop merged 26 pull requests in those three repositories. In the same six days I merged the other 80 by hand. 12 of the 26 started a deploy and all 12 succeeded. The other 14 had no deploy to watch. The guard opened no revert and never wrote the stop file. The most common reason for a refusal was a changed dependency file.
+**Update, 6 December 2026.** In the first six days the loop merged 26 of 106 pull requests. From 21 November through 6 December it merged 33 of the 194 pull requests I opened that merged in those three repositories during that period. I matched each of the 33 log entries to a merged pull request on GitHub. The deployment guard recorded 15 successful deployments, one superseded by a newer commit and 17 merges with no deployment to watch.
 
-**Why.** Since March I merged 98% of the pull requests that were opened (3,459 of 3,532). A gate that lets 98% through does not decide much. The August errata said that my attention when I merge is the scarce resource. For a small change with green checks and no file on the deny list, that attention had become a click.
+**Correction.** On 26 November, 3,459 of the 3,532 pull requests I had opened since March had merged. I called that a 98% approval rate. It was a merge rate. It included automated merges and could hide several rounds of review. I moved the final click for a narrow class of changes where I could write down the conditions in advance.
 
 **What did not change.** Migrations, login code, CI, dependency and deploy configuration still wait for me. So do deletes, force-pushes and manual deploys.
 
-**What I do not know yet.** Six days and 26 merges prove nothing. The guard catches a deploy that fails. It does not catch a wrong feature that deploys cleanly. That risk now rests on the checks and the AI review, with no human look before the merge.
+**What I do not know yet.** These 33 merges are too few to establish safety. The guard catches a deploy that fails. It does not catch a wrong feature that deploys cleanly. That risk now rests on the checks and the AI review, with no human look before the merge.
 
 ---
 
@@ -156,7 +156,7 @@ After a merge, a second loop watches the deploy that the repository starts by it
 | PRs shipped per run | 5-10, sequential iterations |
 | Target PR shape | one work item, one branch, one review surface |
 | Human merge gate | always until 21 November 2026. Since then: always for migrations, login code, CI, dependency and deploy configuration |
-| Merged by the loop | 26 of 106 merges in three repositories, 21–26 November 2026 — see errata |
+| Merged by the loop | 33 of 194 merges of my PRs in three repositories, 21 November–6 December 2026 — see errata |
 | Launch-time human approval | removed August 2026 — see errata |
 | Best-fit work | scoped feature work with per-WI acceptance criteria, refactors, testable infrastructure fixes |
 | Poor-fit work | ambiguous product strategy, live service migration, destructive cleanup, legal/commercial decisions |
@@ -188,7 +188,7 @@ The review burden scales with the conceptual span of a diff. A 300-line focused 
 - The wrapper script source and local paths
 - Private repository names beyond public infrastructure examples
 - Agent prompts that include machine-specific rules
-- Any claim that the system can safely merge everything: it merges only what the deny list leaves, and it has done so for six days
+- Any claim that the system can safely merge everything: it merges only what the deny list leaves
 
 The reusable pattern is the contract: roadmap decomposition, branch isolation, explicit review gates, and human-owned shared actions.
 
