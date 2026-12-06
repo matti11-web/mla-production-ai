@@ -3,8 +3,20 @@
 > **In business terms**
 >
 > - **Problem:** People in a few group chats ask questions while I am busy. An assistant that answers on its own saves time. An assistant that answers on its own can also quote a price, leak a password or speak for me.
-> - **What changed:** A WhatsApp assistant, Cato, that replies by itself only in allowlisted chats. Every limit that matters is a check in code. The prompt describes the limits too, but nothing depends on the model obeying it.
-> - **Result:** The model can only propose a reply. Code decides if the reply goes out, in what form, from which number, and with what content removed. A failed check never means silence: the person hears that Cato cannot help, and I get a note.
+> - **What changed:** I gave Cato its own WhatsApp number. The responder checks who sent each message and uses a dedicated connection for replies.
+> - **Result:** The model can draft the words. It cannot choose which account sends them.
+
+## Update, 6 December 2026
+
+On the first day, a message signed “Cato” went out from my personal number. [The incident](#the-day-one-incident) made me separate two questions. What does the message say? Which account actually sent it?
+
+I checked the responder again on 6 December. It sends replies through Cato’s own connection. Some groups now receive replies without a greeting or signature. The responder can still recognise its own messages by sender and skip them. One test feeds it an unsigned message from Cato and checks that it skips the message while keeping the conversation open for a follow-up.
+
+The price rule has also changed. In selected chats Cato can quote public list prices for third-party products. Our own quotes, discounts and payment details remain restricted. A separate permission now controls writable sessions. The responder’s **491 unit tests passed** with simulated messages and no live WhatsApp connection. These tests check specific behaviours. I have no measurement of reply accuracy in real conversations.
+
+## Original design, 28 October 2026
+
+The sections below describe the October version. The chat counts, signatures, price rules and fix permissions refer to that snapshot.
 
 Cato is my AI assistant. Since mid-October it answers in five group chats without asking me first, from a family chat to small dev chats. This case is about the part that makes that acceptable. It is not about the answers. It is about what the code refuses to let through.
 
@@ -104,4 +116,4 @@ The prompt asks Cato to say plainly when it cannot do something. The code backs 
 
 ---
 
-**Built:** 15 October 2026 (responder) and 25 October 2026 (fix sessions). **Code measured:** 28 October 2026. **Volume and accuracy:** not measured yet. **Last updated:** 28 October 2026.
+**Built:** 15 October 2026 (responder) and 25 October 2026 (fix sessions). **Code measured:** 28 October 2026. **Volume and accuracy:** not measured yet. **Last updated:** 6 December 2026.
